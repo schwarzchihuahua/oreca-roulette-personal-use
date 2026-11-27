@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#182235">
+<title>オレカルーレット</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1b2940;--panel2:#243550;--text:#f4f7fb;--muted:#b8c5d8;--accent:#70c1ff;--line:#3b506d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101827,#17243a);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px 14px 40px}
+main{max-width:760px;margin:auto}h1{font-size:25px;margin:4px 0 6px}p{color:var(--muted);line-height:1.55}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:14px 0}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:7px}select,input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:#101c2d;color:var(--text);width:100%}
+button{background:#24517a;border:0;font-weight:650;cursor:pointer}button.secondary{background:#31445f}button.danger{background:#713c48}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.reel{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#152238}.reel h3{font-size:16px;margin:0 0 10px}.slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.slot label{font-size:12px;margin-bottom:4px}.slot input{padding:9px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.result{font-size:18px;font-weight:700;line-height:1.6}.muted{color:var(--muted);font-size:13px}.history{max-height:230px;overflow:auto;font-size:14px;line-height:1.7}.pill{display:inline-block;background:#31445f;border-radius:99px;padding:3px 9px;font-size:12px;margin-right:5px}
+@media(min-width:560px){.slots{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body><main>
+<h1>オレカルーレット</h1>
+<p>★1〜★4のルーレットを設定して抽選できます。コマンド設定はクラスごとに端末内へ保存されます。</p>
+<section class="panel">
+<div class="row"><div><label for="classSelect">クラス</label><select id="classSelect"><option value="1">★1</option><option value="2">★2</option><option value="3">★3</option><option value="4">★4</option></select></div><div><label>現在の開始リール</label><div id="startDisplay" class="result">1</div></div></div>
+<p class="muted">各リール6マス。最終リールには「移動」「ためる」を設定しないでください。</p>
+<div id="editor"></div>
+<div class="actions"><button id="saveBtn" class="secondary">設定を保存</button><button id="resetBtn" class="danger">このクラスを初期化</button></div>
+</section>
+<section class="panel">
+<h2 style="font-size:19px;margin-top:0">抽選</h2>
+<div class="actions"><button id="spinBtn">1ターン抽選</button><button id="resetRunBtn" class="secondary">開始リールを1に戻す</button></div>
+<p id="result" class="result" aria-live="polite">「1ターン抽選」を押してください。</p>
+<p id="nextInfo" class="muted">次のターン開始リール：1</p>
+</section>
+<section class="panel">
+<h2 style="font-size:17px;margin-top:0">抽選履歴</h2>
+<div id="history" class="history muted">まだ抽選していません。</div>
+<div style="margin-top:12px"><button id="clearHistory" class="secondary">履歴を消去</button></div>
+</section>
+<section class="panel">
+<h2 style="font-size:17px;margin-top:0">設定のバックアップ</h2>
+<p class="muted">設定をJSONファイルに書き出したり、以前のJSONから読み込めます。</p>
+<div class="actions"><button id="exportBtn" class="secondary">設定を書き出す</button><button id="importBtn" class="secondary">設定を読み込む</button></div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+</section>
+</main>
+<script>
+(()=>{
+const KEY='orecaRouletteSettings_v2';
+const defaults=()=>Array.from({length:4},(_,c)=>Array.from({length:c+1},(_,r)=>Array.from({length:6},(_,i)=>r===c?'こうげき':(['こうげき','こうげき','こうげき','ミス','移動','ためる'][i]))));
+let settings=loadSettings(),currentClass=1,startReel=0,history=[];
+function loadSettings(){try{const x=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(x)&&x.length===4)return x;}catch(e){}return defaults();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(e){alert('この環境では自動保存できませんでした。設定を書き出して保存してください。');}}
+function normalizeClass(){const n=currentClass;for(let r=0;r<n;r++){if(!Array.isArray(settings[n-1][r]))settings[n-1][r]=Array(6).fill('こうげき');for(let i=0;i<6;i++)if(settings[n-1][r][i]==null)settings[n-1][r][i]='こうげき';}}
+function renderEditor(){
+ normalizeClass();const box=document.getElementById('editor');box.innerHTML='';
+ for(let r=0;r<currentClass;r++){
+  const section=document.createElement('div');section.className='reel';
+  const h=document.createElement('h3');h.textContent=`${r+1}リール${r===currentClass-1?'（最終リール）':''}`;section.appendChild(h);
+  const slots=document.createElement('div');slots.className='slots';
+  for(let i=0;i<6;i++){
+   const wrap=document.createElement('div');wrap.className='slot';
+   const lab=document.createElement('label');lab.textContent=`${i+1}マス`;
+   const input=document.createElement('input');input.value=settings[currentClass-1][r][i];input.maxLength=24;input.setAttribute('aria-label',`${r+1}リール${i+1}マス`);
+   input.addEventListener('input',()=>{settings[currentClass-1][r][i]=input.value;save();});
+   wrap.append(lab,input);slots.appendChild(wrap);
+  }
+  section.appendChild(slots);box.appendChild(section);
+ }
+ document.getElementById('startDisplay').textContent=String(startReel+1);
+ document.getElementById('nextInfo').textContent=`次のターン開始リール：${startReel+1}`;
+}
+function isMove(s){return s.trim()==='移動'||s.trim()==='コマンドアップ';}
+function isCharge(s){return s.trim()==='ためる';}
+function spin(){
+ const reels=settings[currentClass-1];let reel=startReel;const steps=[];let safety=0;let next=reel;
+ while(safety++<currentClass+2){
+  const slot=Math.floor(Math.random()*6);const command=(reels[reel][slot]||'（空欄）').trim()||'（空欄）';
+  steps.push(`${reel+1}リール ${slot+1}マス「${command}」`);
+  if(isMove(command)&&reel<currentClass-1){reel++;continue;}
+  if(isCharge(command)&&reel<currentClass-1){next=reel+1;steps.push('ためる：ターン終了');break;}
+  next=reel;steps.push('ターン終了');break;
+ }
+ startReel=next;
+ const result=document.getElementById('result');result.textContent=steps.join(' → ');
+ document.getElementById('nextInfo').textContent=`次のターン開始リール：${startReel+1}`;
+ document.getElementById('startDisplay').textContent=String(startReel+1);
+ history.unshift(`★${currentClass}：${steps.join(' → ')}（次回 ${startReel+1}リール）`);
+ document.getElementById('history').textContent=history.join('\n');
+}
+document.getElementById('classSelect').addEventListener('change',e=>{currentClass=Number(e.target.value);startReel=0;renderEditor();document.getElementById('result').textContent='クラスを切り替えました。';});
+document.getElementById('saveBtn').addEventListener('click',()=>{save();alert('この端末に設定を保存しました。');});
+document.getElementById('resetBtn').addEventListener('click',()=>{if(!confirm(`★${currentClass}の設定を初期化しますか？`))return;settings[currentClass-1]=defaults()[currentClass-1];startReel=0;save();renderEditor();});
+document.getElementById('spinBtn').addEventListener('click',spin);
+document.getElementById('resetRunBtn').addEventListener('click',()=>{startReel=0;renderEditor();document.getElementById('result').textContent='開始リールを1に戻しました。';});
+document.getElementById('clearHistory').addEventListener('click',()=>{history=[];document.getElementById('history').textContent='まだ抽選していません。';});
+document.getElementById('exportBtn').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(settings,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='oreca_roulette_settings.json';a.click();URL.revokeObjectURL(a.href);});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x)||x.length!==4)throw Error();settings=x;save();renderEditor();alert('設定を読み込みました。');}catch(err){alert('設定ファイルを読み込めませんでした。');}e.target.value='';});
+renderEditor();
+})();
+</script>
+</body></html>
