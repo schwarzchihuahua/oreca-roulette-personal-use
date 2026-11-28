@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Twin-Bee対戦シミュレーター</title>
+  <link rel="stylesheet" href="twinbee.css">
+</head>
+<body>
+  <main>
+    <h1>Twin-Bee対戦シミュレーター</h1>
+    <p class="muted">オレカバトル風のルーレット・EXゲージ対戦プロトタイプ</p>
+
+    <section class="panel">
+      <div class="row">
+        <label>プレイヤー名 <input id="p1Name" value="ツインビー1"></label>
+        <label>相手名 <input id="p2Name" value="ツインビー2"></label>
+      </div>
+      <div class="row">
+        <label>1P HP <input id="p1Hp" type="number" min="1" value="100"></label>
+        <label>2P HP <input id="p2Hp" type="number" min="1" value="100"></label>
+      </div>
+      <div class="row">
+        <label>1P 攻撃力 <input id="p1Atk" type="number" min="1" value="100"></label>
+        <label>2P 攻撃力 <input id="p2Atk" type="number" min="1" value="100"></label>
+      </div>
+      <div class="row">
+        <label>1P 素早さ <input id="p1Spd" type="number" min="1" value="100"></label>
+        <label>2P 素早さ <input id="p2Spd" type="number" min="1" value="100"></label>
+      </div>
+      <button id="startBtn">対戦を開始</button>
+    </section>
+
+    <section class="battle-grid">
+      <article class="panel fighter" id="p1Panel">
+        <h2>プレイヤー</h2><strong id="p1DisplayName">ツインビー1</strong>
+        <div>HP <span id="p1CurrentHp">100</span>/<span id="p1MaxHp">100</span></div>
+        <div class="gauge"><div id="p1ExGauge"></div></div>
+        <div>EXゲージ <span id="p1ExText">0</span>/10</div>
+        <div id="p1Status" class="status"></div>
+        <div class="actions"><button id="p1ExLow">下位EX（-7）</button><button id="p1ExHigh">上位EX（-7）</button></div>
+      </article>
+      <article class="panel fighter" id="p2Panel">
+        <h2>相手</h2><strong id="p2DisplayName">ツインビー2</strong>
+        <div>HP <span id="p2CurrentHp">100</span>/<span id="p2MaxHp">100</span></div>
+        <div class="gauge"><div id="p2ExGauge"></div></div>
+        <div>EXゲージ <span id="p2ExText">0</span>/10</div>
+        <div id="p2Status" class="status"></div>
+        <div class="actions"><button id="p2ExLow">下位EX（-7）</button><button id="p2ExHigh">上位EX（-7）</button></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="row">
+        <label>操作するキャラ<select id="turnSide"><option value="0">プレイヤー</option><option value="1">相手</option></select></label>
+        <label>ルーレットマス数<select id="reelCount"><option>6</option><option>8</option><option>10</option><option>12</option></select></label>
+      </div>
+      <div id="reelEditor" class="reel-editor"></div>
+      <div class="actions"><button id="spinBtn">ルーレットを回す</button><button id="nextTurnBtn" class="secondary">ターン終了＋ゲージ＋1</button></div>
+    </section>
+
+    <section class="panel"><h2>戦闚ログ</h2><div id="battleLog" class="log">対戦を開始してください。</div></section>
+  </main>
+  <script src="twinbee.js"></script>
+</body>
+</html>
