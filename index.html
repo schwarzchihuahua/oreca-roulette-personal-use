@@ -17,6 +17,12 @@ button{background:#24517a;border:0;font-weight:650;cursor:pointer}button.seconda
 </head>
 <body><main>
 <h1>オレカルーレット</h1>
+<section class="panel">
+  <label for="characterName">キャラクター名</label>
+  <input id="characterName" type="text" maxlength="24"
+         placeholder="キャラクター名を入力">
+</section>
+
 <p>★1〜★4のルーレットを設定して抽選できます。コマンド設定はクラスごとに端末内へ保存されます。</p>
 <section class="panel">
 <div class="row"><div><label for="classSelect">クラス</label><select id="classSelect"><option value="1">★1</option><option value="2">★2</option><option value="3">★3</option><option value="4">★4</option></select></div><div><label>現在の開始リール</label><div id="startDisplay" class="result">1</div></div></div>
