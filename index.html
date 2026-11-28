@@ -49,6 +49,12 @@ button{background:#24517a;border:0;font-weight:650;cursor:pointer}button.seconda
 </section>
 </main>
 <script>
+const characterName = document.getElementById('characterName');
+characterName.value = localStorage.getItem('orecaCharacterName') || '';
+
+characterName.addEventListener('input', () => {
+  localStorage.setItem('orecaCharacterName', characterName.value);
+});
 (()=>{
 const KEY='orecaRouletteSettings_v2';
 const defaults=()=>Array.from({length:4},(_,c)=>Array.from({length:c+1},(_,r)=>Array.from({length:6},(_,i)=>r===c?'こうげき':(['こうげき','こうげき','こうげき','ミス','移動','ためる'][i]))));
