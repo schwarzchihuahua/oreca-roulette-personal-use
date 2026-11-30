@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#18243a"><title>オレカ個体値抽選</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(150deg,#17243a,#0d1421);color:#f4f7fb;font-family:-apple-system,BlinkMacSystemFont,sans-serif;min-height:100vh}main{max-width:620px;margin:auto;padding:28px 18px 40px}header{text-align:center;margin:10px 0 26px}h1{font-size:26px;margin:0 0 8px}.sub,.prob{color:#aebbd0;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{background:linear-gradient(145deg,#243650,#1b2940);border:1px solid #3b506d;border-radius:18px;padding:18px 12px;text-align:center;min-height:140px;display:flex;flex-direction:column;justify-content:space-between}.name{font-weight:700;color:#aebbd0}.result{font-size:48px;font-weight:900;color:#ffd166;margin:10px 0}.small{font-size:30px}button{width:100%;margin-top:22px;border:0;border-radius:16px;padding:17px;background:linear-gradient(90deg,#ffd166,#f6ad42);color:#20283a;font-size:18px;font-weight:800;box-shadow:0 6px 0 #a66d25}button:active{transform:translateY(3px);box-shadow:0 3px 0 #a66d25}.secondary{margin-top:12px;background:linear-gradient(90deg,#83c5ff,#5b9bd5);box-shadow:0 6px 0 #32628d}.secondary:active{box-shadow:0 3px 0 #32628d}.note,.history-row{margin-top:18px;background:#17243a;border:1px solid #30435e;border-radius:12px;padding:13px;color:#aebbd0;font-size:13px;line-height:1.7}.note strong{color:white}.history h2{font-size:16px;margin:24px 0 8px}.history-row{margin-top:8px;display:flex;justify-content:space-between;gap:8px}.history-row strong{color:white}
+</style></head><body><main><header><h1>オレカ個体値抽選</h1><div class="sub">4項目の個体値をまとめてランダム抽選</div></header>
+<section class="grid" aria-live="polite">
+<div class="card"><div class="name">HP</div><div class="result" id="hp">－</div></div>
+<div class="card"><div class="name">攻撃力</div><div class="result" id="atk">－</div></div>
+<div class="card"><div class="name">素早さ</div><div class="result" id="spd">－</div></div>
+<div class="card"><div class="name">コマンド潜在</div><div class="result small" id="cmd">－</div></div></section>
+<button id="draw">1回抽選</button>
+<button id="draw10" class="secondary">10回連続で抽選</button>
+<div class="note"><strong>抽選ルール</strong><br>HP・攻撃力・素早さはA〜Fから均等に抽選。<br>コマンド潜在はAが1/8、A以外が7/8で表示されます。</div>
+<section class="history"><h2>抽選履歴（最新10回）</h2><div id="historyList" class="note">まだ抽選されていません</div></section></main>
+<script>
+const grades=["A","B","C","D","E","F"], pick=()=>grades[Math.floor(Math.random()*6)], history=[];
+let totalDraws=0;
+function drawOnce(){
+ const r={hp:pick(),atk:pick(),spd:pick(),cmd:Math.random()<1/8?"A":"A以外"};
+ for(const k of ["hp","atk","spd","cmd"])document.getElementById(k).textContent=r[k];
+ totalDraws++;
+ history.unshift({ ...r, number: totalDraws });
+ if(history.length>10)history.pop();
+ renderHistory();
+}
+function renderHistory(){
+ const list=document.getElementById("historyList");list.textContent="";
+ history.forEach(x=>{
+  const row=document.createElement("div");row.className="history-row";
+  const a=document.createElement("strong"),b=document.createElement("span");
+  a.textContent="第"+x.number+"回";
+  b.textContent=`HP ${x.hp} / 攻 ${x.atk} / 速 ${x.spd} / コマンド ${x.cmd}`;
+  row.append(a,b);list.append(row);
+ });
+}
+document.getElementById("draw").addEventListener("click",drawOnce);
+document.getElementById("draw10").addEventListener("click",()=>{
+ for(let i=0;i<10;i++)drawOnce();
+});
+</script></body></html>
