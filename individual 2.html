@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>個体値抽選シミュレーター</title>
+<style>
+body{font-family:-apple-system,sans-serif;background:#f4f6fa;color:#202124;margin:0;padding:16px}
+main{max-width:700px;margin:auto}section{background:white;border-radius:15px;padding:16px;margin:14px 0}
+button{border:0;border-radius:11px;padding:13px 15px;background:#2459c4;color:white;font-size:16px;font-weight:bold}
+button.alt{background:#e8edf7;color:#24416f}.buttons{display:flex;gap:9px;flex-wrap:wrap}.buttons button{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.cell,.stat{background:#f2f5fa;padding:12px;border-radius:11px}
+.cell b,.stat small{display:block;color:#657080;font-size:13px}.grade{font-size:21px;font-weight:bold}.yes{color:#16834a}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat strong{font-size:21px}
+#history{max-height:330px;overflow:auto}.entry{border-bottom:1px solid #eee;padding:9px 0;font-size:14px}.hit{outline:2px solid #15945a;background:#effaf3}.muted{color:#68717f;line-height:1.6;font-size:14px}
+</style>
+<main>
+<h2>個体値抽選シミュレーター</h2>
+<p class="muted">4項目のうち1つが必ずAになり、保証対象は毎回ランダム。残り3項目は通常確率で抽選します。</p>
+<section>
+<div class="buttons"><button id="one">1体抽選</button><button id="twenty">20体まとめて抽選</button></div>
+<p id="label" class="muted">抽選結果はここに表示されます。</p>
+<div id="result" class="grid"></div>
+</section>
+<section>
+<h3>抽選状況</h3><div class="stats">
+<div class="stat"><small>抽選した数</small><strong id="total">0体</strong></div>
+<div class="stat"><small>全部Aの数</small><strong id="hits">0体</strong></div>
+<div class="stat"><small>全部Aの割合</small><strong id="rate">—</strong></div></div>
+<p class="muted">理論上の全部Aの期待値：約266体（確率 13/3456）</p>
+<button class="alt" id="reset">記録をリセット</button>
+</section>
+<section><h3>直近の抽選履歴</h3><div id="history" class="muted">まだ抽選されていません。</div></section>
+<p class="muted">抽選ルール：保証対象はHP・攻撃・素早さ・コマンド潜在から均等に1つ選択。保証対象は必ずA。保証されないHP・攻撃・素早さは各1/6、コマンド潜在は1/8でA。各抽選は独立です。A以外の細かなランクは表示しません。</p>
+</main>
+<script>
+const names=['HP','攻撃','素早さ','コマンド潜在'];
+let total=0,hits=0,history=[];
+function draw(){let g=Math.floor(Math.random()*4);let v=names.map((_,i)=>i===g||Math.random()<(i===3?1/8:1/6));return {g,v,hit:v.every(Boolean)}}
+function showLast(x){document.getElementById('label').textContent='今回の保証対象：'+names[x.g]+(x.hit?' ／ 全部A！':'');document.getElementById('result').innerHTML=x.v.map((v,i)=>`<div class="cell ${x.hit?'hit':''}"><b>${names[i]}</b><span class="grade ${v?'yes':''}">${v?'A':'A以外'}</span></div>`).join('')}
+function render(){document.getElementById('total').textContent=total+'体';document.getElementById('hits').textContent=hits+'体';document.getElementById('rate').textContent=total?(hits/total*100).toFixed(3)+'%':'—';document.getElementById('history').innerHTML=history.length?history.map((x,i)=>`<div class="entry"><b>${total-history.length+i+1}体目</b>　保証：${names[x.g]} ${x.hit?'★ 全部A':''}<br>${names.map((n,j)=>n+':'+(x.v[j]?'A':'A以外')).join(' ／ ')}</div>`).join(''):'まだ抽選されていません。'}
+function run(n){let last;for(let i=0;i<n;i++){last=draw();total++;if(last.hit)hits++;history.push(last)}history=history.slice(-300);showLast(last);render()}
+document.getElementById('one').onclick=()=>run(1);document.getElementById('twenty').onclick=()=>run(20);
+document.getElementById('reset').onclick=()=>{total=0;hits=0;history=[];document.getElementById('label').textContent='抽選結果はここに表示されます。';document.getElementById('result').innerHTML=names.map(n=>`<div class="cell"><b>${n}</b><span class="grade">—</span></div>`).join('');render()};
+document.getElementById('result').innerHTML=names.map(n=>`<div class="cell"><b>${n}</b><span class="grade">—</span></div>`).join('');
+</script></html>
